@@ -224,6 +224,9 @@
                         <TextBlock x:Name="HistoryLabel" Margin="8,0,0,0"/>
                     </StackPanel>
                 </Button>
+                <Button x:Name="Help" Padding="0" Width="38" Height="34">
+                    <TextBlock Text="&#xE897;" Style="{StaticResource Symbol}"/>
+                </Button>
                 <Button x:Name="Support" Padding="0" Width="38" Height="34">
                     <TextBlock Text="&#xEB51;" Style="{StaticResource Symbol}"/>
                 </Button>
@@ -378,11 +381,15 @@
                     Width="510" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
                     <StackPanel Margin="26,24,26,22">
-                        <TextBlock x:Name="DialogHeading" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
-                        <ScrollViewer MaxHeight="158" VerticalScrollBarVisibility="Auto" Focusable="False">
-                            <TextBlock x:Name="DialogInfo" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Text}" LineHeight="22"/>
+                        <ScrollViewer x:Name="DialogMessage" MaxHeight="222" IsTabStop="True"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel>
+                                <TextBlock x:Name="DialogHeading" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive"/>
+                                <TextBlock x:Name="DialogInfo" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Text}" LineHeight="22"/>
+                            </StackPanel>
                         </ScrollViewer>
-                        <ScrollViewer x:Name="DialogList" MaxHeight="164" Margin="0,17,0,0" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer x:Name="DialogList" MaxHeight="164" Margin="0,17,0,0" IsTabStop="True"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <TextBlock x:Name="DialogData" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" LineHeight="21" Margin="0,0,10,0"/>
                         </ScrollViewer>
                         <ProgressBar x:Name="Progress" Margin="0,18,0,2" IsIndeterminate="True" Height="4" BorderThickness="0"

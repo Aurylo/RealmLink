@@ -6,14 +6,20 @@ using System.Text;
 
 namespace RealmLink
 {
+    internal sealed class PathConflict : Problem
+    {
+        internal PathConflict(string german, string english) : base(german, english) { }
+    }
+
     internal sealed class Product
     {
         internal readonly string Id, Code, Root, Folder, Build;
         internal readonly byte[] Record;
-        internal readonly bool Complete;
+        internal readonly bool Complete, PathMatches;
+        internal readonly Problem ScanIssue;
 
         internal Product(string id, string code, string root, string folder, string build,
-                         byte[] record, bool complete)
+                         byte[] record, bool complete, Problem scanIssue = null, bool pathMatches = true)
         {
             Id = id;
             Code = code;
@@ -22,6 +28,8 @@ namespace RealmLink
             Build = build;
             Record = record;
             Complete = complete;
+            ScanIssue = scanIssue;
+            PathMatches = pathMatches;
         }
     }
 
@@ -34,6 +42,16 @@ namespace RealmLink
 
         internal static List<Product> ReadGames(byte[] game, string gameRoot)
         {
+            return ReadLocal(game, gameRoot, false);
+        }
+
+        internal static List<Product> ReadForScan(byte[] game, string gameRoot)
+        {
+            return ReadLocal(game, gameRoot, true);
+        }
+
+        private static List<Product> ReadLocal(byte[] game, string gameRoot, bool scan)
+        {
             string root = Normalize(gameRoot);
             List<Field> file = Read(game);
             var results = new List<Product>();
@@ -41,21 +59,78 @@ namespace RealmLink
             // directory stores a list of installations, each in field 1.
             if (file.All(f => f.Number == 1))
             {
+                bool inspect = scan && file.Count >= 2 && file.Count <= 4;
                 foreach (Field item in file)
                 {
                     byte[] record = new byte[item.End - item.Start];
                     Buffer.BlockCopy(game, item.Start, record, 0, record.Length);
-                    AddGame(results, Read(item.Payload()), record, root);
+                    AddGame(results, Read(item.Payload()), record, root, inspect);
+                }
+                if (inspect && results.Any(p => !IgnoreCase.Equals(p.Root, root)))
+                {
+                    // A skipped platform record or unknown edition disqualifies the whole file.
+                    if (results.Count != file.Count || !results.All(IsKnownWowEdition))
+                        throw DifferentRoot();
+                    var conflicts = results.Where(p => !IgnoreCase.Equals(p.Root, root)).ToList();
+                    var other = conflicts.Count == 1
+                        ? new PathConflict("Dieser Pfad stimmt. Prüfe in Battle.net den Ordner für " + EditionName(conflicts[0]) + ".",
+                                           "This path matches. Check the " + EditionName(conflicts[0]) + " folder in Battle.net.")
+                        : new PathConflict("Dieser Pfad stimmt. Prüfe die Ordner der anderen WoW-Versionen in Battle.net.",
+                                           "This path matches. Check the folders for the other WoW versions in Battle.net.");
+                    return results.Select(p => BlockEdition(p, root, other)).ToList();
                 }
             }
             else
             {
-                AddGame(results, file, Wrap(game), root);
+                AddGame(results, file, Wrap(game), root, false);
             }
             return results;
         }
 
-        private static void AddGame(List<Product> results, List<Field> fields, byte[] record, string root)
+        private static bool IsKnownWowEdition(Product game)
+        {
+            if (!game.Complete) return false;
+            switch (game.Code)
+            {
+                case "wow": return game.Folder == "_retail_";
+                case "wow_classic": return game.Folder == "_classic_";
+                case "wow_classic_era": return game.Folder == "_classic_era_";
+                case "wowf": return game.Folder == "_forever_";
+                default: return false;
+            }
+        }
+
+        private static string EditionName(Product game)
+        {
+            switch (game.Code)
+            {
+                case "wow": return "Retail";
+                case "wow_classic": return "Classic";
+                case "wow_classic_era": return "Classic Era";
+                case "wowf": return "Forever";
+                default: throw Invalid();
+            }
+        }
+
+        private static Product BlockEdition(Product game, string root, PathConflict other)
+        {
+            bool matches = IgnoreCase.Equals(game.Root, root);
+            var issue = matches ? other
+                : new PathConflict(EditionName(game) + " verweist auf einen anderen Ordner. Prüfe den Pfad in Battle.net.",
+                                   EditionName(game) + " points to a different folder. Check its path in Battle.net.");
+            // Downstream file and icon checks must never receive the stale root.
+            return new Product(game.Id, game.Code, root, game.Folder, game.Build, game.Record,
+                               game.Complete, issue, matches);
+        }
+
+        private static PathConflict DifferentRoot()
+        {
+            return new PathConflict("Der gespeicherte Spielpfad weicht vom gewählten Ordner ab.",
+                                    "The saved game path differs from the selected folder.");
+        }
+
+        private static void AddGame(List<Product> results, List<Field> fields, byte[] record, string root,
+                                    bool inspect)
         {
             string id = Identifier(fields, 1);
             string code = Identifier(fields, 2);
@@ -63,9 +138,7 @@ namespace RealmLink
             List<Field> settings = Read(One(fields, 3).Payload());
             string path = Normalize(Text(settings, 1));
             if (path.Split('\\').Any(part => IgnoreCase.Equals(part, "Battle.net_components"))) return;
-            if (!IgnoreCase.Equals(path, root))
-                throw new Problem("Der gespeicherte Spielpfad weicht vom gewählten Ordner ab.",
-                                  "The saved game path differs from the selected folder.");
+            if (!inspect && !IgnoreCase.Equals(path, root)) throw DifferentRoot();
             string folder = Subfolder(settings);
             if (results.Any(p => IgnoreCase.Equals(p.Id, id) || IgnoreCase.Equals(p.Code, code)))
                 throw Duplicate();
@@ -79,6 +152,8 @@ namespace RealmLink
 
         internal static byte[] Merge(byte[] agent, Product game)
         {
+            if (game.ScanIssue != null) throw game.ScanIssue;
+            if (!game.PathMatches) throw DifferentRoot();
             List<Field> database = Read(agent);
             Guid id;
             if (!Guid.TryParseExact(Text(database, 9), "D", out id) || id == Guid.Empty)
@@ -100,8 +175,8 @@ namespace RealmLink
                 List<Field> settings = Read(One(product, 3).Payload());
                 if (!IgnoreCase.Equals(Normalize(Text(settings, 1)), game.Root) ||
                     !IgnoreCase.Equals(Subfolder(settings), game.Folder))
-                    throw new Problem("Battle.net hat für dieses Spiel bereits einen anderen Pfad gespeichert.",
-                                      "Battle.net has already registered a different path for this game.");
+                    throw new PathConflict("Battle.net hat für dieses Spiel bereits einen anderen Pfad gespeichert.",
+                                           "Battle.net has already registered a different path for this game.");
                 // Updates can change the central build. A valid state record must still exist.
                 var state = Read(One(product, 4).Payload());
                 var active = Read(One(state, 1).Payload());
