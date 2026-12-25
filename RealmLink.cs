@@ -432,7 +432,7 @@ namespace RealmLink
             string version = p == null ? T("Unbekanntes Format", "Unknown format") : p.Build + "   ·   " + p.Code;
             Check("Second", "\uE7B8", T("Lokale Version", "Local version"), version,
                 game.FilesVerified ? LinkState.Linked : LinkState.Blocked);
-            string detail = linked ? T("Spiel und Pfad stimmen überein", "Game and installation path match") :
+            string detail = linked ? T("Battle.net erkennt diesen Spielordner", "Battle.net has this folder on record") :
                 !missing ? T("Abgleich nicht möglich", "Could not verify this installation") :
                 game.Issue is Pending ? T("Vorgang in Battle.net ausstehend", "Battle.net operation pending") :
                 game.Issue != null ? T("Mehrere Installationen gefunden", "Multiple installations found") :
@@ -440,7 +440,7 @@ namespace RealmLink
             Check("Third", "\uE71B", T("Battle.net-Eintrag", "Battle.net record"), detail, state);
             Label("AdviceIcon", game.Issue != null ? "\uE7BA" : linked ? "\uE946" : "\uEA18");
             Label("Advice", game.Issue != null ? game.Issue.Local(de) : linked ?
-                T("Steht dort noch „Installieren“? Starte Battle.net neu und prüfe die gewählte Edition.",
+                T("Zeigt Battle.net noch „Installieren“ an? Starte den Launcher neu und prüfe die Edition.",
                   "Still seeing Install? Restart Battle.net and check the selected edition.") :
                 T("Vor dem Verknüpfen sichert RealmLink die Datenbank.",
                   "RealmLink backs up the database before reconnecting."));
@@ -503,8 +503,8 @@ namespace RealmLink
         {
             bool linked = Current.State == LinkState.Linked;
             Dialog(Current.Name, linked
-                ? T("Der Eintrag ist vorhanden. Beende Battle.net über „Verlassen“ und starte es erneut. Wähle die passende Spielversion und warte, bis alle Updates fertig sind.",
-                    "This entry is present. Choose Exit in Battle.net, reopen it, select the matching game version and let updates finish.")
+                ? T("Wähle im Battle.net-Menü „Verlassen“. Starte den Launcher neu und wähle dieselbe Edition wie in RealmLink. Warte, bis alle Updates abgeschlossen sind.",
+                    "Choose Exit from the Battle.net menu. Reopen the launcher and select the same edition you chose in RealmLink. Wait for any updates to finish.")
                 : T("Prüfe den Pfad und die Spielversion in Battle.net. Nutze „Spiel finden“ für eine vorhandene Installation oder „Scannen und reparieren“ für beschädigte Dateien.",
                     "Check the path and edition in Battle.net. Use Locate the game for an existing installation or Scan and Repair for damaged files."),
                 Current.Root, "", null);
@@ -514,10 +514,10 @@ namespace RealmLink
         private void Support()
         {
             Dialog(T("RealmLink unterstützen", "Support RealmLink"),
-                T("RealmLink ist kostenlos. Wenn dir die App geholfen hat, kannst du über PayPal zum Beispiel 1 € geben.",
-                  "RealmLink is free. If it helped you, you can leave a tip of €1 or another amount on PayPal."),
-                T("PayPal öffnet sich im Browser. RealmLink übergibt keine Spieldaten. Den Betrag bestätigst du erst bei PayPal.",
-                  "PayPal opens in your browser. RealmLink shares no game data. You confirm the amount on PayPal."),
+                T("RealmLink ist kostenlos. Mit einem freiwilligen Beitrag über PayPal kannst du die Entwicklung unterstützen.",
+                  "RealmLink is free. If you’d like to support development, you can leave a tip via PayPal."),
+                T("„PayPal öffnen“ startet deinen Browser. Du wählst und bestätigst den Betrag direkt bei PayPal. RealmLink übermittelt keine Spieldaten.",
+                  "Select Open PayPal to continue in your browser. You choose and confirm the amount on PayPal. RealmLink sends no game data."),
                 T("PayPal öffnen", "Open PayPal"), delegate
                 {
                     try
@@ -582,13 +582,13 @@ namespace RealmLink
                 string title = T("Sicherungen", "Backups");
                 if (last == null)
                 {
-                    Dialog(title, T("Vor jeder Reparatur erstellt RealmLink eine lokale Sicherung. Aktuell ist keine Sicherung verfügbar.",
+                    Dialog(title, T("Es ist keine Sicherung verfügbar. RealmLink legt vor jeder Reparatur eine Kopie der Battle.net-Datenbank auf deinem PC an.",
                                     "RealmLink creates a local backup before each repair. No backup is currently available."), "", "", null);
                     return;
                 }
                 Dialog(title, last.Restorable ? T("Du kannst die letzte Verknüpfung rückgängig machen.",
                     "You can undo the most recent repair.") :
-                    T("Der aktuelle Stand weicht von der letzten Reparatur ab. Die Wiederherstellung ist gesperrt.",
+                    T("Die Datenbank hat sich seit der letzten Reparatur geändert. Eine Wiederherstellung würde neuere Änderungen überschreiben und ist deshalb gesperrt.",
                       "The database has changed since the last repair. Restore is disabled."),
                     last.Date.ToString("g", CultureInfo.CurrentCulture) + "   ·   " + last.Summary,
                     T("Rückgängig", "Undo repair"), last.Restorable ? (Action)(() => Begin(null, last)) : null);
@@ -613,7 +613,7 @@ namespace RealmLink
             if (selected.Length == 0) return;
             string data = String.Join("\n\n", selected.Select(g => g.Name + "\n" + Path.Combine(g.Root, g.Product.Folder)));
             Dialog(T("Auswahl verknüpfen?", "Reconnect selection?"),
-                T("Lass Updates abschließen und beende Battle.net über „Verlassen“. RealmLink sichert die Datenbank und ergänzt die fehlenden Einträge für diese Auswahl.",
+                T("Warte, bis alle Updates abgeschlossen sind. Wähle dann im Battle.net-Menü „Verlassen“. RealmLink sichert die Datenbank und trägt die ausgewählten Spiele ein.",
                   "Let updates finish, then choose Exit in Battle.net. RealmLink will back up the database and add the missing records for this selection."),
                 data, T("Verknüpfen", "Reconnect"), () => Begin(selected.Select(g => g.Product).ToArray(), null));
         }
@@ -628,7 +628,7 @@ namespace RealmLink
                 if (Paths.Busy())
                 {
                     Dialog(T("Warte auf Battle.net", "Waiting for Battle.net"),
-                        T("Wähle im Battle.net-Menü „Verlassen“. Sobald auch der Update-Agent beendet ist, geht es automatisch weiter.",
+                        T("Wähle im Battle.net-Menü „Verlassen“. RealmLink fährt fort, sobald der Update-Agent beendet ist.",
                           "Choose Exit in the Battle.net menu. RealmLink continues automatically once the Update Agent closes."),
                           "", "", null, true);
                     while (Paths.Busy()) await Task.Delay(750, source.Token);
@@ -637,13 +637,14 @@ namespace RealmLink
                 source.Token.ThrowIfCancellationRequested();
                 writing = true;
                 Dialog(T("Datenbank wird geprüft …", "Checking database…"),
-                       T("Änderungen werden überprüft.", "Verifying changes."), "", "", null, true);
+                       T("RealmLink prüft die Einträge und speichert die Änderungen.", "RealmLink is checking the records and saving changes."), "", "", null, true);
                 string info;
                 if (undo == null)
                 {
                     int count = await Task.Run(() => store.Connect(selection));
                     info = count == 0 ? T("Die Einträge sind bereits vorhanden.", "The entries already exist.") :
-                        T("Neue Einträge in Battle.net", "New Battle.net records") + "  ·  " + count + "\n" +
+                        (count == 1 ? T("RealmLink hat ein Spiel verknüpft.", "RealmLink reconnected one game.") :
+                            T("RealmLink hat ", "RealmLink reconnected ") + count + T(" Spiele verknüpft.", " games.")) + "\n" +
                         T("Unter „Sicherungen“ kannst du die Änderung vor dem nächsten Start von Battle.net rückgängig machen.", "To undo the change, open Backups before restarting Battle.net.");
                 }
                 else
@@ -652,7 +653,7 @@ namespace RealmLink
                     info = T("Die letzte Änderung wurde rückgängig gemacht.", "The latest repair has been undone.");
                 }
                 writing = false;
-                info += T("\nÖffne Battle.net und prüfe die Spielversion.", "\nReopen Battle.net and check the game version.");
+                info += T("\n\nÖffne Battle.net und prüfe, ob bei der gewählten Edition „Spielen“ erscheint.", "\n\nReopen Battle.net and check that the selected edition shows Play.");
                 Dialog(T("Abgeschlossen", "Done"), info, store.Warning == null ? "" : store.Warning.Local(de), "", null);
                 Btn("Dismiss").Content = T("Schließen", "Close");
                 Scan(key);

@@ -22,9 +22,12 @@ Versuche zuerst **Spiel finden** in Battle.net. Erscheint der Fehler `BLZBNTAGT0
 1. Entpacke `RealmLink-0.2.0-win-x64.zip` und starte **RealmLink.exe** mit deinem normalen Windows-Benutzerkonto. Du brauchst weder eine Installation noch ein RealmLink-Konto.
 2. Wähle das Spiel und prüfe Edition und Pfad. Fehlt es in der Liste, wähle über **Ordner hinzufügen** den Ordner mit der Datei `.product.db`. Bei WoW ist das der Hauptordner **World of Warcraft**.
 3. Klicke auf **Verknüpfen** und prüfe die angezeigten Pfade vor der Bestätigung. **Alle verknüpfen** erscheint, wenn sich mindestens zwei fehlende Einträge eindeutig zuordnen lassen. Gibt es mehrere Kopien eines Spiels, wähle die gewünschte Kopie einzeln aus.
-4. Lass Updates abschließen und wähle im Battle.net-Menü **Verlassen**. RealmLink wartet, bis der Update-Agent beendet ist. Öffne Battle.net nach der Reparatur erneut, wähle dieselbe Edition und prüfe nach etwaigen Updates, ob **Spielen** erscheint.
+4. Warte, bis alle Updates abgeschlossen sind. Wähle im Battle.net-Menü **Verlassen**. Sobald der Update-Agent beendet ist, kann RealmLink den Eintrag wiederherstellen.
+5. Öffne Battle.net nach der Reparatur erneut und wähle die verknüpfte Edition. Nach Abschluss möglicher Updates sollte dort **Spielen** stehen.
 
-> **Falsche Auswahl?** Wähle **Sicherungen → Rückgängig**, bevor du Battle.net wieder öffnest. Die letzte Reparatur lässt sich einmal rückgängig machen, solange der SHA-256-Prüfwert der Datenbank noch dem Stand direkt nach der Reparatur entspricht. Schon der Start des Launchers kann die Datenbank ändern.
+> **Verknüpfung rückgängig machen**
+>
+> Öffne **Sicherungen** und wähle **Rückgängig**, bevor du Battle.net neu startest. Die letzte Reparatur lässt sich nur zurücknehmen, solange die Datenbank unverändert ist. Schon beim Start kann Battle.net neue Daten schreiben.
 
 ## Was sich auf deinem PC ändert
 
@@ -32,13 +35,21 @@ RealmLink liest die Installationsdaten aus `.product.db`, auch wenn sich mehrere
 
 Nach deiner Bestätigung legt RealmLink unter `%LOCALAPPDATA%\RealmLink\Backups` eine Sicherung an und prüft sie. Die App ergänzt nur die ausgewählten fehlenden Einträge und ersetzt die Datenbank in einem einzigen Schritt. Sind alle Einträge vorhanden und korrekt, entfällt der Schreibvorgang. Deine Spieldateien bleiben an ihrem Platz.
 
-Widersprüchliche Pfade, unvollständige Installationen, ausstehende Updates und unbekannte Formate können die Reparatur verhindern. Battle.net-Updates können das Datenbankformat ändern. Bei beschädigten Spieldateien nutze **Scannen und reparieren** in Battle.net.
+Weicht der gespeicherte Pfad vom Spielordner ab, ist die Installation unvollständig oder läuft noch ein Update, kann RealmLink die Verknüpfung blockieren. Battle.net-Updates können das Datenbankformat ändern. Bei beschädigten Spieldateien nutze **Scannen und reparieren** in Battle.net.
 
-## Sicherheit und Datenschutz
+## Download prüfen
 
-- **Unsignierte Vorschau.** Windows kann eine Warnung anzeigen oder den Start blockieren. Lass den Windows-Schutz eingeschaltet. Verwende nur eigene, vertrauenswürdige Installationen und starte RealmLink ohne Administratorrechte.
-- **Download prüfen.** Vergleiche den SHA-256-Prüfwert der ZIP-Datei mit dem zugehörigen Eintrag in [SHA256SUMS.txt](https://github.com/Aurylo/RealmLink/releases/download/v0.2.0/SHA256SUMS.txt). Damit kannst du Dateiänderungen erkennen. Die Identität des Herausgebers lässt sich so nicht bestätigen.
-- **Offline-Betrieb.** RealmLink liest lokale Spieldaten und Windows-Deinstallationseinträge. Die App liest Symbole aus den Programmdateien, ohne die Spiele zu starten. Es gibt keine Telemetrie, keine Uploads und keine automatische Aktualisierung. Halte Sicherungen privat, da sie persönliche Pfade und Installationskennungen enthalten können.
+Diese Vorschau ist nicht digital signiert. Windows kann beim Start vor einem unbekannten Herausgeber warnen. Lass die Windows-Schutzfunktionen aktiviert. RealmLink benötigt keine Administratorrechte.
+
+Vergleiche den SHA-256-Prüfwert der ZIP-Datei mit dem zugehörigen Eintrag in [SHA256SUMS.txt](https://github.com/Aurylo/RealmLink/releases/download/v0.2.0/SHA256SUMS.txt). Damit kannst du Dateiänderungen erkennen. Die Identität des Herausgebers lässt sich so nicht bestätigen.
+
+Neue Versionen findest du unter [Releases](https://github.com/Aurylo/RealmLink/releases). Die portable App aktualisiert sich nicht automatisch.
+
+## Datenschutz
+
+Die Suche und die Reparatur laufen auf deinem PC. RealmLink liest lokale Installationsdaten und Einträge aus der Windows-Registrierung. Die Spielsymbole stammen aus den jeweiligen Programmdateien. Die Spiele werden dabei nicht gestartet.
+
+RealmLink sendet weder Spieldaten noch Nutzungsstatistiken an den Entwickler. Sicherungen können persönliche Ordnernamen und Installationskennungen enthalten. Bewahre sie lokal auf.
 
 ## Kompatibilität und Tests
 
@@ -46,8 +57,16 @@ Bei einer echten WoW-Retail-Installation war **Spielen** nach der manuellen Wied
 
 Entpacke [RealmLink-0.2.0-source.zip](https://github.com/Aurylo/RealmLink/releases/download/v0.2.0/RealmLink-0.2.0-source.zip) und öffne die Windows-Eingabeaufforderung im Ordner mit den Skripten. Mit `build.cmd` erstellst du `bin\RealmLink.exe`. Mit `test.cmd` prüfst du anhand synthetischer Daten gemeinsam genutzte Installationsdateien, doppelte Installationen, unterbrochene Schreibvorgänge, Sicherungen, Wiederherstellung und die WPF-Oberfläche.
 
-## Hilfe und Unterstützung
+## Fehler melden
 
 Gib bei Fragen in den [GitHub-Diskussionen](https://github.com/Aurylo/RealmLink/discussions) die Windows- und RealmLink-Version, die Spieledition, den genauen Fehler und die Schritte zum Nachstellen an. Entferne persönliche Pfade und Kontodaten aus Screenshots. Behalte Datenbanken, Sicherungen und Protokolle auf deinem PC.
 
-RealmLink ist kostenlos und unabhängig von Blizzard Entertainment. Wenn dir die App geholfen hat, kannst du [freiwillig 1 € über PayPal geben](https://paypal.biz/Aurylo). In der portablen App öffnet das Herz einen Bestätigungsdialog. Erst **PayPal öffnen** startet den Browser. Dabei übergibt RealmLink keine Spieldaten. Den Betrag wählst und bestätigst du bei PayPal.
+## Entwicklung unterstützen
+
+RealmLink ist kostenlos. Du kannst die Entwicklung freiwillig [über PayPal unterstützen](https://paypal.biz/Aurylo).
+
+In der portablen App zeigt ein Klick auf das Herzsymbol zunächst einen Hinweis. Erst wenn du **PayPal öffnen** wählst, öffnet sich die PayPal-Seite im Browser. Den Betrag legst du dort fest. RealmLink übermittelt keine Spieldaten an PayPal.
+
+---
+
+RealmLink ist ein unabhängiges Community-Projekt und steht in keiner Verbindung zu Blizzard Entertainment oder Microsoft.

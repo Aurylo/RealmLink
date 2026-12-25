@@ -31,8 +31,8 @@ namespace RealmLink
 
     internal sealed class Pending : Problem
     {
-        internal Pending() : base("Beende Battle.net über das Menü „Verlassen“. Warte, bis laufende Updates fertig sind.",
-                                  "Use Exit in the Battle.net menu. Let any active updates finish first.") {}
+        internal Pending() : base("Warte, bis alle Updates abgeschlossen sind. Wähle dann im Battle.net-Menü „Verlassen“.",
+                                  "Wait for any updates to finish, then choose Exit from the Battle.net menu.") {}
     }
 
     internal static class Paths
