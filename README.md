@@ -7,7 +7,7 @@
 <p align="center">
   <strong><a href="https://github.com/Aurylo/RealmLink/releases/download/v0.2.0/RealmLink-0.2.0-win-x64.zip">Download for Windows x64</a></strong>
   &nbsp; · &nbsp; <a href="https://github.com/Aurylo/RealmLink/releases/tag/v0.2.0">0.2.0 preview</a>
-  &nbsp; · &nbsp; <a href="https://realmlink.de/en.html">Website</a>
+  &nbsp; · &nbsp; <a href="https://realmlink.de/en">Website</a>
   &nbsp; · &nbsp; <a href="https://github.com/Aurylo/RealmLink/discussions">Discussions</a>
   &nbsp; · &nbsp; <a href="README.de.md" lang="de">Deutsch</a>
 </p>
