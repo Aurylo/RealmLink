@@ -1,0 +1,8 @@
+/bin/
+*.db
+*.before
+*.snapshot
+*.tmp
+*.previous
+*.pdb
+*.log
