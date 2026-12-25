@@ -120,6 +120,8 @@ namespace RealmLink
             Render(blocked, 2, de);
             Check(Text("Advice").Contains(blocked[2].Issue.Local(de)) && Text("ActionLabel") != reconnect,
                   "conflicting path shows the localized cause");
+            Check(((TextBlock)View.FindName("Summary")).ActualHeight < 25 && !Text("Summary").Contains("0"),
+                  "omit empty groups and fit the review summary on one line");
             Capture("review", de);
 
             Render(new List<Game>(), -1, de);

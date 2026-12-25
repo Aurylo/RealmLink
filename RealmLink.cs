@@ -342,9 +342,12 @@ namespace RealmLink
             int linked = items.Count(g => g.State == LinkState.Linked);
             int missing = items.Count(g => g.State == LinkState.Missing);
             int review = items.Count - linked - missing;
-            Label("Summary", items.Count == 0 ? T("Keine Spiele gefunden", "No games found") :
-                linked + T(" verknüpft", " connected") + "    ·    " + missing + T(" ohne Eintrag", " missing") +
-                (review == 0 ? "" : "    ·    " + review + T(" zu prüfen", " to review")));
+            var groups = new List<string>();
+            if (linked > 0) groups.Add(linked + T(" verknüpft", " connected"));
+            if (missing > 0) groups.Add(missing + T(" ohne Eintrag", " missing"));
+            if (review > 0) groups.Add(review + T(" zu prüfen", " to review"));
+            Label("Summary", groups.Count == 0 ? T("Keine Spiele gefunden", "No games found") :
+                String.Join("  ·  ", groups.Select(group => group.Replace(' ', '\u00A0'))));
             int count = Eligible().Length;
             Btn("All").Content = T("Alle verknüpfen", "Reconnect all") + " (" + count + ")";
             Btn("All").Visibility = Show(count > 1);
