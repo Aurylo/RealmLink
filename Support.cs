@@ -40,8 +40,28 @@ namespace RealmLink
         internal static readonly string AgentDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Battle.net", "Agent");
         internal static readonly string Database = Path.Combine(AgentDir, "product.db");
-        internal static readonly string Backups = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RealmLink", "Backups");
+        internal static readonly string Backups = GetBackupDirectory();
+        private static string GetBackupDirectory()
+        {
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+#if STORE
+            // Use the physical package path so Explorer sees the same checkpoints.
+            uint size = 0;
+            int status = GetCurrentPackageFamilyName(ref size, null);
+            if (status == 122 && size > 1 && size < 256)
+            {
+                var name = new System.Text.StringBuilder((int)size);
+                if (GetCurrentPackageFamilyName(ref size, name) != 0) throw new IOException();
+                return Path.Combine(local, "Packages", name.ToString(), "LocalState", "Backups");
+            }
+            if (status != 15700) throw new IOException();
+#endif
+            return Path.Combine(local, "RealmLink", "Backups");
+        }
+#if STORE
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling = true)]
+        private static extern int GetCurrentPackageFamilyName(ref uint length, System.Text.StringBuilder name);
+#endif
         private const string Uninstall = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
 
         private static readonly Regex DeviceName = new Regex(

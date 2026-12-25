@@ -61,8 +61,33 @@ namespace RealmLink
             throw new InvalidOperationException(name + " (unexpected success)");
         }
 
+        private static Game MissingCopy(string directory, string id, string code, Problem issue = null)
+        {
+            string root = @"Z:\Fixture\" + directory;
+            Product product = Records.ReadGames(Game(id, code, path: root), root).Single();
+            return new Game(root, product, issue) { State = LinkState.Missing };
+        }
+
+        private static void DuplicateChecks()
+        {
+            var first = MissingCopy("North", "alpha", "one");
+            var sameId = MissingCopy("East", "ALPHA", "two");
+            var sameCode = MissingCopy("South", "beta", "ONE", new Pending());
+            var unique = MissingCopy("West", "one", "alpha");
+            var updating = MissingCopy("Other", "gamma", "three", new Pending());
+            var unreadable = new Game(Root, null, new Problem("Fehler", "Error"));
+            Library.MarkDuplicateCopies(new[] { first, sameId, sameCode, unique, updating, unreadable });
+            Check(first.Issue != null && sameId.Issue != null, "shared ID requires manual selection");
+            Check(sameCode.Issue != null && !(sameCode.Issue is Pending), "shared code overrides pending status");
+            Check(new[] { first, sameId, sameCode }.All(g => g.State == LinkState.Missing),
+                  "ambiguous copies remain individually selectable");
+            Check(unique.Issue == null && updating.Issue is Pending, "ID and code use separate namespaces");
+            Check(unreadable.Issue.English == "Error", "unreadable manifest retains its original problem");
+        }
+
         private static void Run()
         {
+            DuplicateChecks();
             byte[] raw = Game("example", "ex");
             byte[] wrapped = Field(1, raw);
             Product game = Records.ReadGames(raw, "z:/fixture/suite/").Single();

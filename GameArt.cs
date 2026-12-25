@@ -14,6 +14,9 @@ namespace RealmLink
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern uint ExtractIconEx(string file, int index, out IntPtr large, IntPtr small, uint count);
 
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern int SHDefExtractIcon(string file, int index, uint flags, out IntPtr large, IntPtr small, uint size);
+
         [DllImport("user32.dll")]
         private static extern bool DestroyIcon(IntPtr icon);
 
@@ -34,7 +37,13 @@ namespace RealmLink
                     try
                     {
                         Paths.RequireLocal(file.FullName);
-                        if (ExtractIconEx(file.FullName, 0, out icon, IntPtr.Zero, 1) != 1 || icon == IntPtr.Zero) continue;
+                        // Request enough pixels for a 36 DIP icon on a high-DPI display.
+                        if (SHDefExtractIcon(file.FullName, 0, 0, out icon, IntPtr.Zero, 96) != 0 || icon == IntPtr.Zero)
+                        {
+                            if (icon != IntPtr.Zero) DestroyIcon(icon);
+                            icon = IntPtr.Zero;
+                            if (ExtractIconEx(file.FullName, 0, out icon, IntPtr.Zero, 1) != 1 || icon == IntPtr.Zero) continue;
+                        }
                         var image = Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
                         image.Freeze();
                         return image;

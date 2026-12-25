@@ -132,14 +132,22 @@ namespace RealmLink
                     catch (Exception e) { game.Issue = Problem.Explain(e); }
                 }
             }
-            // Two copies without an existing binding require a deliberate choice of source.
-            foreach (var group in games.Where(g => g.Product != null).GroupBy(g => g.Product.Id, Same))
-                if (group.Count() > 1 && group.All(g => g.State != LinkState.Linked))
-                    foreach (var game in group.Where(g => g.State == LinkState.Missing))
-                        game.Issue = new Problem("Mehrere Kopien gefunden. Prüfe den ausgewählten Ordner vor dem Verknüpfen.",
-                                                 "Multiple copies found. Check the selected folder before reconnecting.");
+            MarkDuplicateCopies(games);
             return games.OrderBy(g => g.Product != null && g.Product.Code == "wow" ? 0 : 1)
                         .ThenBy(g => g.Name).ThenBy(g => g.Root).ToList();
+        }
+
+        internal static void MarkDuplicateCopies(IEnumerable<Game> games)
+        {
+            // Records.Merge matches either field. A collision on either requires a manual choice.
+            var known = games.Where(g => g.Product != null).ToList();
+            var groups = known.GroupBy(g => g.Product.Id, Same)
+                .Concat(known.GroupBy(g => g.Product.Code, Same));
+            var copies = groups.Where(group => group.Count() > 1 && group.All(g => g.State != LinkState.Linked))
+                .SelectMany(group => group).Where(g => g.State == LinkState.Missing).Distinct();
+            foreach (var game in copies)
+                game.Issue = new Problem("Mehrere Kopien gefunden. Prüfe den ausgewählten Ordner vor dem Verknüpfen.",
+                                         "Multiple copies found. Check the selected folder before reconnecting.");
         }
 
         private static bool ActiveBuild(Product product)
