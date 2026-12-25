@@ -17,7 +17,7 @@
 
 ## Reconnect a game
 
-Try **Locate the game** in Battle.net first. If you see `BLZBNTAGT00000AF0`, check that the game is still in its original folder. [Blizzard Support](https://eu.support.blizzard.com/en/help/article/18681)
+Try **Locate the game** in Battle.net first. If you see `BLZBNTAGT00000AF0`, check that the game is still in its original folder. [Blizzard Support](https://eu.support.blizzard.com/en/help/article/000029676)
 
 1. Extract `RealmLink-0.2.0-win-x64.zip` and open **RealmLink.exe** as your regular Windows user. No setup or RealmLink account is required.
 2. Select the game and check the edition and path. If it’s missing from the list, use **Add folder** and choose the folder containing `.product.db`. For WoW, choose the main **World of Warcraft** folder.

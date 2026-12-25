@@ -17,7 +17,7 @@
 
 ## Ein Spiel wieder verknüpfen
 
-Versuche zuerst **Spiel finden** in Battle.net. Erscheint der Fehler `BLZBNTAGT00000AF0`, prüfe, ob das Spiel noch in seinem ursprünglichen Ordner liegt. [Blizzard-Support](https://eu.support.blizzard.com/de/help/article/18681)
+Versuche zuerst **Spiel finden** in Battle.net. Erscheint der Fehler `BLZBNTAGT00000AF0`, prüfe, ob das Spiel noch in seinem ursprünglichen Ordner liegt. [Blizzard-Support](https://eu.support.blizzard.com/de/help/article/000029676)
 
 1. Entpacke `RealmLink-0.2.0-win-x64.zip` und starte **RealmLink.exe** mit deinem normalen Windows-Benutzerkonto. Du brauchst weder eine Installation noch ein RealmLink-Konto.
 2. Wähle das Spiel und prüfe Edition und Pfad. Fehlt es in der Liste, wähle über **Ordner hinzufügen** den Ordner mit der Datei `.product.db`. Bei WoW ist das der Hauptordner **World of Warcraft**.
